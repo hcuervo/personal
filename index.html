@@ -263,8 +263,6 @@
                         <form id="contact-form" action="https://api.web3forms.com/submit" method="POST" novalidate>
                             <input type="hidden" name="access_key" value="aba62cd6-cd6f-48d6-8502-794e293ac5af">
                             <input type="hidden" name="subject" value="Nuevo contacto desde horaciocuervo.netlify.app">
-                            <!-- Honeypot Antispam -->
-                            <input type="checkbox" name="botcheck" class="sr-only" tabindex="-1" autocomplete="off" aria-hidden="true">
 
                             <div id="form-error-summary" class="form-error-summary" role="alert" tabindex="-1" hidden></div>
 
@@ -290,6 +288,8 @@
                             </div>
                             <button type="submit" class="btn-submit">Coordinar una conversación</button>
                             <p class="form-disclaimer">Conversación inicial sin costo · Trabajo posterior con alcance y honorarios acordados</p>
+                            <!-- Honeypot Antispam -->
+                            <input type="checkbox" name="botcheck" class="sr-only" tabindex="-1" autocomplete="off" aria-hidden="true">
                         </form>
 
                         <div class="form-success" id="form-success" role="status" aria-live="polite" tabindex="-1" hidden>

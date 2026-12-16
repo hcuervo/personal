@@ -9,7 +9,7 @@ document.addEventListener('DOMContentLoaded', () => {
         window.addEventListener('scroll', updateNav, { passive: true });
     }
 
-    // Analytics helper
+    // Analytics helper (preserves existing GTM/gtag integration)
     const trackEvent = (eventName, eventParams = {}) => {
         try {
             if (typeof gtag === 'function') {
@@ -23,7 +23,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     };
 
-    // Accessible form validation + submit
+    // Accessible form validation + Web3Forms submit
     const contactForm = document.getElementById('contact-form');
     if (contactForm) {
         const errorSummary = document.getElementById('form-error-summary');
@@ -41,12 +41,12 @@ document.addEventListener('DOMContentLoaded', () => {
             {
                 el: document.getElementById('contacto-input'),
                 errorEl: document.getElementById('contacto-input-error'),
-                emptyMsg: 'Dejá un email o número de WhatsApp para contactarte.'
+                emptyMsg: 'Dejá un email o número de WhatsApp para responderte.'
             },
             {
                 el: document.getElementById('preocupacion'),
                 errorEl: document.getElementById('preocupacion-error'),
-                emptyMsg: 'Contanos brevemente qué situación u oportunidad querés conversar.'
+                emptyMsg: 'Contame brevemente qué situación u oportunidad querés conversar.'
             }
         ].filter((f) => f.el && f.errorEl);
 
@@ -100,7 +100,6 @@ document.addEventListener('DOMContentLoaded', () => {
             const botcheck = contactForm.querySelector('input[name="botcheck"]');
 
             if (botcheck && botcheck.checked) {
-                console.warn('Bot detected');
                 return;
             }
 
@@ -125,16 +124,17 @@ document.addEventListener('DOMContentLoaded', () => {
             btn.textContent = 'Enviando...';
 
             try {
-                const response = await fetch('https://api.web3forms.com/submit', {
+                const response = await fetch(contactForm.action, {
                     method: 'POST',
                     body: new FormData(contactForm),
                     headers: {
                         'Accept': 'application/json'
                     }
                 });
-                const data = await response.json();
 
-                if (data.success) {
+                const data = await response.json().catch(() => ({}));
+
+                if (response.ok && data.success === true) {
                     trackEvent('form_submit_success', { form_id: 'contact-form' });
                     contactForm.hidden = true;
                     const successMsg = document.getElementById('form-success');
@@ -144,15 +144,15 @@ document.addEventListener('DOMContentLoaded', () => {
                         successMsg.scrollIntoView({ behavior: 'smooth', block: 'center' });
                     }
                 } else {
-                    throw new Error(data.message || 'No se pudo enviar el mensaje.');
+                    throw new Error(data.message || 'El servicio no confirmó el envío.');
                 }
             } catch (err) {
                 trackEvent('form_submit_error', {
                     form_id: 'contact-form',
                     error_message: err.message
                 });
-                showSummary('No pudimos enviar tu mensaje en este momento.', [
-                    { message: 'Verificá tu conexión e intentá nuevamente en unos segundos.' }
+                showSummary('No se pudo enviar la consulta.', [
+                    { message: 'Verificá tu conexión e intentá nuevamente. Si el problema persiste, podés escribirme por LinkedIn desde el pie de página.' }
                 ]);
                 btn.disabled = false;
                 btn.removeAttribute('aria-busy');
